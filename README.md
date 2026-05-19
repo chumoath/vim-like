@@ -11,7 +11,12 @@
 ├── iter5/          # 搜索与命令模式 (11 tests)
 ├── iter6/          # 撤销       (15 tests)
 ├── iter7/          # 文件IO     (7 tests)
-└── final/          # 全量集成 + vim UI
+├── iter8/          # 插件管理器API设计 (16 tests)
+├── iter9/          # 插件管理器实现   (16 tests)
+├── iter10/         # C高亮插件测试   (25 tests)
+├── iter11/         # C高亮插件实现   (25 tests)
+├── iter12/         # 全量集成+插件+高亮 (31 tests)
+└── final/          # 编辑器核心集成 + vim UI
 ```
 
 每个迭代目录包含：
@@ -72,6 +77,22 @@
 │  │              File I/O                               │ │
 │  │  editor_load  editor_save  editor_save_as           │ │
 │  └─────────────────────────────────────────────────────┘ │
+│                                                            │
+│  ┌─────────────────────────────────────────────────────┐ │
+│  │           Plugin Manager (vim-compatible)            │ │
+│  │  plugin_register  plugin_detect_filetype            │ │
+│  │  plugin_set_filetype  plugin_set_syntax             │ │
+│  │  plugin_highlight_line  plugin_enable/disable       │ │
+│  └──────────────────────────┬──────────────────────────┘ │
+│                              │                            │
+│  ┌──────────────────────────▼──────────────────────────┐ │
+│  │           Plugins (vim-compatible)                   │ │
+│  │  ┌──────────────────────────────────────────────┐  │ │
+│  │  │  c_syntax_plugin                             │  │ │
+│  │  │  c_plugin_match  c_plugin_syntax_line        │  │ │
+│  │  │  c_plugin_register                           │  │ │
+│  │  └──────────────────────────────────────────────┘  │ │
+│  └────────────────────────────────────────────────────┘ │
 └────────────────────────────────────────────────────────────┘
 ```
 
@@ -88,6 +109,8 @@
 | **Undo Stack** | 快照存储与恢复 | Buffer |
 | **Cursor** | 光标钳位与视口滚动 | Buffer |
 | **File I/O** | 文件读写持久化 | Buffer, libc |
+| **Plugin Manager** | 插件注册/检测/高亮调度 | Plugins |
+| **C Syntax Plugin** | C语言语法高亮规则 | Plugin Manager |
 
 ---
 
@@ -223,4 +246,9 @@
 | iter5 | 搜索与命令模式 | 11 | ALL PASS |
 | iter6 | 撤销 | 15 | ALL PASS |
 | iter7 | 文件IO | 7 | ALL PASS |
-| **合计** | | **98** | **ALL PASS** |
+| iter8 | 插件管理器API | 16 | ALL PASS |
+| iter9 | 插件管理器实现 | 16 | ALL PASS |
+| iter10 | C高亮插件测试 | 25 | ALL PASS |
+| iter11 | C高亮插件实现 | 25 | ALL PASS |
+| iter12 | 全量集成+插件 | 31 | ALL PASS |
+| **合计** | | **213** | **ALL PASS** |
