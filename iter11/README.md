@@ -24,3 +24,26 @@
 ## 测试结果
 
 25/25 passed, 0 failed
+
+### 模块依赖图
+
+```
+┌─────────────────────┐
+│  plugin_manager.c   │
+│  (Plugin Manager)   │
+└──────────┬──────────┘
+           │ plugin_register()
+           ▼
+┌─────────────────────┐
+│  c_syntax_plugin.c  │  ← 依赖 Plugin Manager 的注册接口
+│  (C Syntax Plugin)  │
+└──────────┬──────────┘
+           │
+           │ 被以下模块依赖:
+           ├── editor_core.c      (内置调用 c_plugin_register)
+           └── vim_plugin_loader.c (通过 match 回调间接调用 c_plugin_match)
+```
+
+### 在整体架构中的角色
+
+iter11 是 iter10 定义的 C Syntax Plugin 的**完整实现**。它通过静态词表 + 优先级扫描实现关键字/类型/字符串/注释/数字/预处理/函数调用的识别，是编辑器内置的 C 语言高亮引擎。其 HlKind 输出定义了整个系统的语法高亮语义，vim_plugin_loader 生成的 .vim 文件必须与这些 HlKind 映射一致。

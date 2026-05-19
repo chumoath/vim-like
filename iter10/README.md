@@ -73,3 +73,26 @@
 | `c_hl_multiple_keywords` | 一行多个关键字 |
 | `c_hl_keyword_in_middle` | 行中位置的int |
 | `c_integrate_detect_and_hl` | 检测+高亮集成 |
+
+### 模块依赖图
+
+```
+┌─────────────────────┐
+│  plugin_manager.c   │
+│  (Plugin Manager)   │
+└──────────┬──────────┘
+           │ plugin_register()
+           ▼
+┌─────────────────────┐
+│  c_syntax_plugin.c  │  ← 依赖 Plugin Manager 的注册接口
+│  (C Syntax Plugin)  │
+└──────────┬──────────┘
+           │
+           │ 被以下模块依赖:
+           ├── editor_core.c      (内置调用 c_plugin_register)
+           └── vim_plugin_loader.c (通过 match 回调间接调用 c_plugin_match)
+```
+
+### 在整体架构中的角色
+
+C Syntax Plugin 是**首个具体语言插件**，验证了 Plugin Manager 的可扩展性。它提供 `.c`/`.h` 文件匹配和 C 语言语法高亮，是编辑器内置的默认插件。同时它也是 vim_plugin_loader 的参考实现——.vim 插件生成的语法规则需与 c_plugin_syntax_line 的 HlKind 输出保持一致。

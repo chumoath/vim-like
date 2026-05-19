@@ -23,3 +23,21 @@
 ## 测试结果
 
 16/16 passed, 0 failed (复用iter8全部测试用例)
+
+### 模块依赖图
+
+```
+┌─────────────────────┐
+│  plugin_manager.c   │  ← 独立模块，无外部依赖
+│  (Plugin Manager)   │
+└──────────┬──────────┘
+           │
+           │ 被以下模块依赖:
+           ├── editor_core.c      (调用 plugin_mgr_init / plugin_register / plugin_detect_filetype / plugin_highlight_line)
+           ├── c_syntax_plugin.c  (调用 plugin_register 注册自身)
+           └── vim_plugin_loader.c (调用 plugin_register 注册 .vim 插件)
+```
+
+### 在整体架构中的角色
+
+iter9 是 iter8 定义的 Plugin Manager API 的**完整实现**。作为插件系统的核心运行时，它管理插件数组、filetype/syntax 状态、active_plugin 选择和高亮调度。所有后续迭代（C 语法插件、Vim 加载器、编辑器集成）均依赖此模块运行。

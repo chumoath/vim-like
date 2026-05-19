@@ -82,3 +82,21 @@
 | `pm_find` | 按名称查找插件 |
 | `pm_highlight_disabled_plugin` | 禁用插件后高亮返回空 |
 | `hl_kind_name_basic` | HlKind枚举转字符串 |
+
+### 模块依赖图
+
+```
+┌─────────────────────┐
+│  plugin_manager.c   │  ← 独立模块，无外部依赖
+│  (Plugin Manager)   │
+└──────────┬──────────┘
+           │
+           │ 被以下模块依赖:
+           ├── editor_core.c      (调用 plugin_mgr_init / plugin_register / plugin_detect_filetype / plugin_highlight_line)
+           ├── c_syntax_plugin.c  (调用 plugin_register 注册自身)
+           └── vim_plugin_loader.c (调用 plugin_register 注册 .vim 插件)
+```
+
+### 在整体架构中的角色
+
+Plugin Manager 是整个插件系统的**基础设施层**。它提供插件注册、filetype 检测、高亮调度的核心 API，是所有上层模块（C 语法插件、Vim 插件加载器、编辑器核心）的依赖基础。对应 vim 中 `:set filetype` / `:set syntax` / `autocmd` 的底层机制。
